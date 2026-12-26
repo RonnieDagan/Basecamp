@@ -32,6 +32,11 @@ enum Domain {
   General
 }
 
+enum TaskList {
+  Wandern
+  NonWandern
+}
+
 enum TaskStatus {
   NotStarted
   InProgress
@@ -50,6 +55,7 @@ model Task {
   id          String     @id @default(cuid())
   title       String
   description String?
+  list        TaskList   @default(Wandern)
   domain      Domain
   status      TaskStatus @default(NotStarted)
   priority    Priority   @default(Medium)
@@ -59,6 +65,7 @@ model Task {
   updatedAt   DateTime   @updatedAt
 }
 
+/// No longer used by the app (tasks have a list instead). Kept so old labels are not lost.
 model TaskDivider {
   id        String   @id @default(cuid())
   label     String

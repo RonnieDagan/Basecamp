@@ -1,25 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatDay, localToday, toIso } from "@/lib/format";
+import { Icon } from "./icons";
 
-const MONTH_NAMES = [
+export const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-const DOW_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
-
-function toIso(year: number, month: number, day: number) {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
+export const DOW_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 
 function formatDisplay(iso: string) {
-  const dt = new Date(iso + "T00:00:00");
-  return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return formatDay(new Date(iso), localToday());
 }
 
 type Cell = { label: number; iso?: string; muted?: boolean };
 
-function buildCells(year: number, month: number): Cell[] {
+export function buildCells(year: number, month: number): Cell[] {
   const startDow = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const daysInPrev = new Date(year, month, 0).getDate();
@@ -64,6 +61,11 @@ export function DatePicker({
     return () => document.removeEventListener("click", onClick);
   }, []);
 
+  function choose(iso: string) {
+    setSelected(iso);
+    setOpen(false);
+  }
+
   function openPopup() {
     const anchor = selected ? new Date(selected + "T00:00:00") : new Date();
     setViewYear(anchor.getFullYear());
@@ -85,28 +87,27 @@ export function DatePicker({
     setViewYear(y);
   }
 
-  const now = new Date();
-  const todayIso = toIso(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayIso = localToday();
   const cells = buildCells(viewYear, viewMonth);
 
   return (
     <div className="datefield" ref={containerRef}>
       <input type="hidden" name={name} value={selected} />
-      <button type="button" className="date-btn" onClick={openPopup}>
+      <button type="button" className="date-btn" onClick={openPopup} aria-expanded={open}>
         {selected ? formatDisplay(selected) : placeholder}
       </button>
 
       {open && (
         <div className="cal-popup">
           <div className="cal-head">
-            <button type="button" className="btn ghost small" onClick={() => navMonth(-1)}>
-              ‹
+            <button type="button" className="icon-btn small" onClick={() => navMonth(-1)} aria-label="Previous month">
+              <Icon name="back" size={15} />
             </button>
             <span>
               {MONTH_NAMES[viewMonth]} {viewYear}
             </span>
-            <button type="button" className="btn ghost small" onClick={() => navMonth(1)}>
-              ›
+            <button type="button" className="icon-btn small" onClick={() => navMonth(1)} aria-label="Next month">
+              <Icon name="chevron" size={15} />
             </button>
           </div>
 
@@ -132,10 +133,7 @@ export function DatePicker({
                   type="button"
                   key={i}
                   className={classes.join(" ")}
-                  onClick={() => {
-                    setSelected(cell.iso!);
-                    setOpen(false);
-                  }}
+                  onClick={() => choose(cell.iso!)}
                 >
                   {cell.label}
                 </button>
@@ -143,16 +141,12 @@ export function DatePicker({
             })}
           </div>
 
-          <div style={{ textAlign: "right", marginTop: "8px" }}>
-            <button
-              type="button"
-              className="btn ghost small"
-              onClick={() => {
-                setSelected("");
-                setOpen(false);
-              }}
-            >
+          <div className="cal-foot">
+            <button type="button" className="btn ghost small" onClick={() => choose("")}>
               Clear
+            </button>
+            <button type="button" className="btn ghost small" onClick={() => choose(todayIso)}>
+              Today
             </button>
           </div>
         </div>

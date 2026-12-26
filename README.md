@@ -33,7 +33,7 @@ Stack: Next.js (App Router) + TypeScript + Tailwind, Prisma + Postgres, Vercel B
    npm run dev
    ```
 
-   Visit [http://localhost:3000](http://localhost:3000) — you'll land on the password gate, then `/tasks`.
+   Visit [http://localhost:3000](http://localhost:3000) — you'll land on the password gate, then the first tab in your menu.
 
 ## Deploying to Vercel
 
@@ -46,6 +46,13 @@ Stack: Next.js (App Router) + TypeScript + Tailwind, Prisma + Postgres, Vercel B
 
 ## Project structure
 
-- `prisma/schema.prisma` — data model. Currently only the `Task` module; more modules (Shipments, Techpacks, Contacts, Cases, Content Calendar, Finance) get added here as they're built, per the priority order in the PRD.
-- `src/lib/auth.ts` + `src/proxy.ts` — the password gate. A single shared password (`APP_PASSWORD`) protects every route except `/login`, using a signed HttpOnly cookie (no user accounts, since this is single-user).
-- `src/app/tasks/` — the Tasks module: page, server actions (`actions.ts`), and UI components.
+- `prisma/schema.prisma`: data model.
+- `src/lib/auth.ts` + `src/proxy.ts`: the password gate. One shared password (`APP_PASSWORD`) protects every route except `/login`, using a signed HttpOnly cookie.
+- `src/app/(app)/`: everything behind the login. `layout.tsx` holds the menu and stays loaded while you switch tabs. Each module has:
+  - `*-section.tsx`: loads the data on the server. The module page and the dashboard both use it.
+  - `*-view.tsx`: the UI.
+  - `actions.ts`: saves.
+- `src/hooks/use-records.ts`: shows every change immediately, saves it in the background, and undoes it with a message if the save fails.
+- `src/components/sheet.tsx`: the side panel used to add and edit records everywhere.
+- `src/app/files/`: serves uploads that are stored in the database when Blob storage isn't connected.
+- `src/app/api/scratchpad/`: autosave for the dashboard scratchpads.
