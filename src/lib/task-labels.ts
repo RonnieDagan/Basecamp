@@ -1,4 +1,4 @@
-import { Domain, Priority, TaskStatus } from "@prisma/client";
+import { Domain, Priority, TaskList, TaskStatus } from "@prisma/client";
 
 export const domainLabels: Record<Domain, string> = {
   Sourcing: "Sourcing",
@@ -51,4 +51,9 @@ export const statusColors: Record<TaskStatus, string> = {
   InProgress: "#E6C784",
   Blocked: "#D89A6E",
   Done: "#7FA084",
+};
+
+export const listLabels: Record<TaskList, string> = {
+  Wandern: "Wandern",
+  NonWandern: "Non-Wandern",
 };
